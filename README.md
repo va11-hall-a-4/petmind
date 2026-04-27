@@ -1,6 +1,21 @@
 # PetMind Web 🐾
 
-一个面向宠物社区、宠物识别和 AI 问诊场景的全栈项目仓库。前端使用 `Vue 3 + TypeScript + Vite`，仓库内同时包含一个可独立运行的 `Spring Boot` 后端示例，适合本地联调、单机部署和静态站点部署。
+<p align="center">
+  <img src="./public/logo.png" alt="PetMind logo" width="180" />
+</p>
+
+<p align="center">
+  一个面向宠物社区、宠物识别和 AI 问诊场景的全栈项目。
+</p>
+
+<p align="center">
+  <a href="https://va-11hall-a.top">在线预览</a> ·
+  <a href="#-快速开始">快速开始</a> ·
+  <a href="#-部署指南">部署指南</a> ·
+  <a href="#️-deploy-目录说明">deploy 目录说明</a>
+</p>
+
+前端使用 `Vue 3 + TypeScript + Vite`，仓库内同时包含一个可独立运行的 `Spring Boot` 后端示例，适合本地联调、单机部署和静态站点部署。
 
 ## ✨ 项目概览
 
@@ -9,6 +24,53 @@
 - 数据层：`PostgreSQL`
 - 缓存层：`Redis`
 - 线上地址：`https://va-11hall-a.top`
+
+## 🎯 功能亮点
+
+- `宠物社区`：发布帖子、查看详情、评论互动、管理我的帖子
+- `宠物识别`：上传图片识别宠物品种，并保存识别记录
+- `AI 问诊`：发起宠物健康问答，支持历史对话继续追问
+- `账号系统`：注册、登录、找回密码、个人资料与宠物管理
+- `全栈联调`：前端和后端在同一仓库，适合快速开发和单机部署
+
+## 🧭 页面导航
+
+- `/`：首页
+- `/login`：登录
+- `/register`：注册
+- `/forgot-password`：找回密码
+- `/community`：社区广场
+- `/community/create`：发布帖子
+- `/recognition`：宠物识别
+- `/chat`：AI 问诊
+- `/user`：个人中心
+- `/user/pets`：我的宠物
+- `/user/chat-history`：问诊历史
+- `/user/recognition-history`：识别历史
+
+## ⚡ 快速开始
+
+如果你只是想最快把项目跑起来，按这几步就够了：
+
+```bash
+# 1. 启动 PostgreSQL 和 Redis
+createdb petmind
+redis-server
+
+# 2. 启动后端
+cd petmind-server
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+
+# 3. 新开一个终端，启动前端
+cd ..
+npm install
+npm run dev
+```
+
+启动后可直接访问：
+
+- 前端：`http://localhost:3000`
+- 后端：`http://localhost:8080/api`
 
 ## 📁 仓库结构
 
@@ -112,6 +174,15 @@ npm run preview
   一份 PostgreSQL 导出脚本，适合回填演示库、恢复某次数据库快照，或快速核对线上表结构。
 
 如果你只需要初始化空库，优先使用 [schema.sql](/home/magin/petmind-web/petmind-server/src/main/resources/db/schema.sql)；如果你要恢复一份更完整的历史数据，再考虑使用 `deploy/` 里的 SQL 导出。
+
+## 🚚 部署指南
+
+这个仓库有两种典型部署方式：
+
+- `只部署前端静态文件`：后端已经有现成服务，Nginx 只负责托管 `dist`
+- `前后端一起部署`：单台 Linux 服务器同时跑前端、后端、数据库和 Redis
+
+下面分别说明。
 
 ## 🌐 部署方式一：只部署前端静态文件
 
@@ -332,6 +403,13 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 # 后端生产包构建
 mvn clean package -DskipTests
 ```
+
+## 📦 项目产物说明
+
+- `dist/`：前端生产构建产物，给 Nginx 或静态服务器使用
+- `petmind-server/target/`：后端 Maven 构建产物，包含可运行 jar
+- `deploy/*.sql`：数据库初始化或恢复脚本
+- `deploy/nginx/*.example`：Nginx 示例配置，不会自动生效
 
 ## 🔐 部署前必须检查
 
