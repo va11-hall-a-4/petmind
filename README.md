@@ -1,33 +1,38 @@
-# PetMind Web
+# PetMind Web 🐾
 
-这是一个宠物社区与问诊类项目的前端仓库，前端基于 `Vue 3 + TypeScript + Vite`，仓库内同时包含一个 `petmind-server` Spring Boot 后端示例。
+一个面向宠物社区、宠物识别和 AI 问诊场景的全栈项目仓库。前端使用 `Vue 3 + TypeScript + Vite`，仓库内同时包含一个可独立运行的 `Spring Boot` 后端示例，适合本地联调、单机部署和静态站点部署。
 
-这份文档只保留和当前代码仓库实际对应的信息，重点说明如何在本地运行、如何构建，以及如何部署。
+## ✨ 项目概览
 
-当前线上站点地址：
+- 前端站点：宠物社区、登录注册、识别、聊天、个人中心
+- 后端服务：认证、社区、问诊、识别、文件上传等 API
+- 数据层：`PostgreSQL`
+- 缓存层：`Redis`
+- 线上地址：`https://va-11hall-a.top`
 
-- `https://va-11hall-a.top`
-
-## 项目结构
+## 📁 仓库结构
 
 ```text
 petmind-web/
-├── src/                      # 前端源码
-├── public/                   # 静态资源
-├── deploy/                   # 部署相关示例文件
-├── petmind-server/           # Spring Boot 后端
-├── package.json              # 前端依赖与脚本
-└── vite.config.ts            # Vite 配置
+├── src/                              # 前端源码
+├── public/                           # 静态资源
+├── deploy/                           # 部署资料、SQL 导出、Nginx 配置示例
+│   ├── nginx/
+│   └── petmind-20260412-092146.sql
+├── petmind-server/                   # Spring Boot 后端
+├── package.json                      # 前端依赖与脚本
+└── vite.config.ts                    # Vite 配置
 ```
 
-## 技术栈
+## 🧱 技术栈
 
 - 前端：`Vue 3`、`TypeScript`、`Vite`、`Pinia`、`Tailwind CSS`
-- 后端：`Spring Boot 3`、`Java 17`、`MyBatis-Plus`
+- 后端：`Spring Boot 3.2`、`Java 17`、`MyBatis-Plus`、`Spring Security`
 - 数据库：`PostgreSQL`
 - 缓存：`Redis`
+- AI / 对象存储：火山引擎 Ark、阿里云 OSS、腾讯云 COS
 
-## 环境要求
+## ✅ 环境要求
 
 建议使用以下版本或更高版本：
 
@@ -37,21 +42,22 @@ petmind-web/
 - `Maven 3.8+`
 - `PostgreSQL 14+`
 - `Redis 6+`
+- `Nginx 1.20+`
 
-## 本地开发
+## 🚀 本地开发
 
-### 1. 启动后端
-
-后端目录在 [petmind-server](/home/magin/petmind-web/petmind-server)。
-
-先准备数据库和 Redis：
+### 1. 启动 PostgreSQL 和 Redis
 
 ```bash
 createdb petmind
 redis-server
 ```
 
-然后启动后端：
+如果你使用 systemd，也可以按自己的系统方式启动数据库和 Redis。
+
+### 2. 启动后端
+
+后端目录在 [petmind-server](/home/magin/petmind-web/petmind-server)。
 
 ```bash
 cd petmind-server
@@ -60,28 +66,28 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 默认情况下：
 
-- 后端端口是 `8080`
-- API 上下文路径是 `/api`
-- 完整地址是 `http://localhost:8080/api`
+- 后端端口：`8080`
+- API 上下文路径：`/api`
+- 完整地址：`http://localhost:8080/api`
 
-数据库表会根据 [schema.sql](/home/magin/petmind-web/petmind-server/src/main/resources/db/schema.sql) 自动初始化。
+开发环境会根据 [schema.sql](/home/magin/petmind-web/petmind-server/src/main/resources/db/schema.sql) 初始化基础表结构。
 
-### 2. 启动前端
+### 3. 启动前端
 
-回到仓库根目录执行：
+回到仓库根目录：
 
 ```bash
 npm install
 npm run dev
 ```
 
-前端开发服务器默认端口是 `3000`。
+默认前端地址：
 
-当前开发配置里，Vite 会把 `/api` 请求代理到 `http://localhost:8080`，对应配置见 [vite.config.ts](/home/magin/petmind-web/vite.config.ts)。
+- `http://localhost:3000`
 
-## 前端构建
+当前开发配置下，Vite 会把 `/api` 请求代理到 `http://localhost:8080`，配置见 [vite.config.ts](/home/magin/petmind-web/vite.config.ts)。
 
-生产构建命令：
+## 🛠️ 前端构建
 
 ```bash
 npm install
@@ -96,16 +102,22 @@ npm run build
 npm run preview
 ```
 
-## 部署方式一：只部署前端静态文件
+## 🗂️ deploy 目录说明
 
-如果后端已经单独部署，只需要给前端指定线上 API 地址。
+这次把 `deploy/` 补回来了，因为它确实不是“无关文件”，而是部署时能直接用上的参考资料。
 
-这个项目的前端 API 基地址读取自 [src/api/index.ts](/home/magin/petmind-web/src/api/index.ts)：
+- [deploy/nginx/cloudflare-origin-allowlist.conf.example](/home/magin/petmind-web/deploy/nginx/cloudflare-origin-allowlist.conf.example)
+  Cloudflare 回源场景下的 Nginx 真实 IP 恢复示例。适合你把站点挂在 Cloudflare 后面时使用。
+- [deploy/petmind-20260412-092146.sql](/home/magin/petmind-web/deploy/petmind-20260412-092146.sql)
+  一份 PostgreSQL 导出脚本，适合回填演示库、恢复某次数据库快照，或快速核对线上表结构。
 
-- 优先使用环境变量 `VITE_API_BASE_URL`
-- 未设置时默认使用 `/api`
+如果你只需要初始化空库，优先使用 [schema.sql](/home/magin/petmind-web/petmind-server/src/main/resources/db/schema.sql)；如果你要恢复一份更完整的历史数据，再考虑使用 `deploy/` 里的 SQL 导出。
 
-### 1. 构建前端
+## 🌐 部署方式一：只部署前端静态文件
+
+适合后端已经单独部署好的场景。
+
+### 1. 指定线上 API 地址
 
 在仓库根目录创建 `.env.production`：
 
@@ -113,16 +125,14 @@ npm run preview
 echo 'VITE_API_BASE_URL=https://va-11hall-a.top/api' > .env.production
 ```
 
-然后执行：
+### 2. 构建前端
 
 ```bash
 npm install
 npm run build
 ```
 
-### 2. 用 Nginx 托管 `dist`
-
-示例配置：
+### 3. 用 Nginx 托管 `dist`
 
 ```nginx
 server {
@@ -138,16 +148,16 @@ server {
 }
 ```
 
-把 `dist` 目录内容上传到 `/var/www/petmind-web/dist` 后重载 Nginx：
+上传 `dist` 后执行：
 
 ```bash
 sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-## 部署方式二：前后端一起部署
+## 🖥️ 部署方式二：前后端一起部署
 
-适合单台 Linux 服务器直接部署完整服务。
+适合单台 Linux 服务器部署完整服务。
 
 ### 1. 安装基础软件
 
@@ -175,11 +185,30 @@ CREATE USER petmind WITH PASSWORD '请替换成强密码';
 GRANT ALL PRIVILEGES ON DATABASE petmind TO petmind;
 ```
 
-### 3. 配置后端环境变量
+### 3. 导入数据库
 
-后端主配置见 [application.yml](/home/magin/petmind-web/petmind-server/src/main/resources/application.yml) 和 [application-prod.yml](/home/magin/petmind-web/petmind-server/src/main/resources/application-prod.yml)。
+按你的目标选择一种方式：
 
-生产环境至少应设置这些变量：
+空库初始化：
+
+```bash
+psql -U petmind -d petmind -f petmind-server/src/main/resources/db/schema.sql
+```
+
+恢复一份导出快照：
+
+```bash
+psql -U petmind -d petmind -f deploy/petmind-20260412-092146.sql
+```
+
+### 4. 配置后端环境变量
+
+主配置文件见：
+
+- [application.yml](/home/magin/petmind-web/petmind-server/src/main/resources/application.yml)
+- [application-prod.yml](/home/magin/petmind-web/petmind-server/src/main/resources/application-prod.yml)
+
+生产环境至少应设置：
 
 ```bash
 export DB_HOST=127.0.0.1
@@ -191,11 +220,13 @@ export REDIS_PASSWORD=
 export JWT_SECRET=请替换成至少32位随机字符串
 export VOLC_VISION_API_KEY=请替换成真实值
 export VOLC_MEDICAL_API_KEY=请替换成真实值
+export ALIYUN_ACCESS_KEY_ID=
+export ALIYUN_ACCESS_KEY_SECRET=
 ```
 
-如果你不需要对象存储或部分 AI 能力，也可以按实际代码使用情况补充或裁剪对应变量。
+生产环境不要把真实密钥写回仓库，统一通过环境变量或密钥管理系统注入。
 
-### 4. 构建并启动后端
+### 5. 构建并启动后端
 
 ```bash
 cd petmind-server
@@ -203,11 +234,11 @@ mvn clean package -DskipTests
 java -jar target/petmind-server-1.0.0.jar --spring.profiles.active=prod
 ```
 
-后端启动后默认监听：
+后端默认监听：
 
 - `http://127.0.0.1:8080/api`
 
-### 5. 用 systemd 托管后端
+### 6. 用 systemd 托管后端
 
 建议创建 `/etc/systemd/system/petmind-server.service`：
 
@@ -236,7 +267,7 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
-然后执行：
+启用服务：
 
 ```bash
 sudo systemctl daemon-reload
@@ -244,9 +275,7 @@ sudo systemctl enable --now petmind-server
 sudo systemctl status petmind-server
 ```
 
-### 6. 构建前端
-
-在仓库根目录写入生产 API 地址：
+### 7. 构建前端
 
 ```bash
 echo 'VITE_API_BASE_URL=/api' > .env.production
@@ -254,7 +283,7 @@ npm install
 npm run build
 ```
 
-### 7. 用 Nginx 同时代理前端和后端
+### 8. 用 Nginx 同时代理前端和后端
 
 ```nginx
 server {
@@ -279,9 +308,9 @@ server {
 }
 ```
 
-如果站点放在 Cloudflare 后面，可以参考 [cloudflare-origin-allowlist.conf.example](/home/magin/petmind-web/deploy/nginx/cloudflare-origin-allowlist.conf.example) 处理真实访客 IP。
+如果站点接在 Cloudflare 后面，可以把 [cloudflare-origin-allowlist.conf.example](/home/magin/petmind-web/deploy/nginx/cloudflare-origin-allowlist.conf.example) 中的内容拆到你的 `server` 或 `http` 配置里，用来恢复真实访客 IP。
 
-## 常用命令
+## 📌 常用命令
 
 ```bash
 # 前端开发
@@ -304,15 +333,16 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 mvn clean package -DskipTests
 ```
 
-## 部署前必须检查的事项
+## 🔐 部署前必须检查
 
-- 把所有默认密码、JWT 密钥、第三方 API Key 改成你自己的值。
-- 不要直接使用仓库里配置文件中的示例密钥或示例账号。
-- 生产环境建议通过环境变量或密钥管理系统注入敏感信息，不要把真实密钥提交回仓库。
+- 把默认密码、JWT 密钥、第三方 API Key 全部替换成你自己的值。
+- 不要把真实密钥提交回 Git 仓库。
 - 确认 PostgreSQL、Redis、后端服务、Nginx 的监听地址和防火墙规则一致。
-- 前端如果部署在二级路径而不是根路径，还需要额外调整 Vite `base` 配置。
+- 如果前端部署在二级路径而不是根路径，需要额外调整 Vite 的 `base` 配置。
+- 如果你使用 Cloudflare，真实 IP 获取和源站访问控制要分开处理。
 
-## 补充说明
+## 📝 补充说明
 
-- 仓库中的 [deploy/petmind-20260412-092146.sql](/home/magin/petmind-web/deploy/petmind-20260412-092146.sql) 更像是数据库导出文件，不是前端部署必需文件。
-- 当前文档不再保留原 README 中的占位仓库地址、虚构联系邮箱、维护者署名和营销性质描述。
+- `schema.sql` 适合初始化空库。
+- `deploy/petmind-20260412-092146.sql` 适合恢复历史导出库。
+- `deploy/nginx/cloudflare-origin-allowlist.conf.example` 只负责真实 IP 识别，不负责源站防火墙策略。
