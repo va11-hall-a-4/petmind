@@ -1,0 +1,33 @@
+# 生产环境配置
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:prod-db.internal}:5432/petmind
+    hikari:
+      maximum-pool-size: 50
+
+  data:
+    redis:
+      host: ${REDIS_HOST:prod-redis.internal}
+      port: 6379
+      password: ${REDIS_PASSWORD}
+
+server:
+  forward-headers-strategy: framework
+
+logging:
+  level:
+    com.petmind: INFO
+    root: WARN
+  file:
+    name: /var/log/petmind/app.log
+
+# 生产环境严格配置
+petmind:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-expiration: 604800000
+
+  rate-limit:
+    anonymous-limit: 10
+    user-limit: 100

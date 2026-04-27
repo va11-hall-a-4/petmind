@@ -1,0 +1,120 @@
+# ============================================
+# PetMind·宠心 Spring Boot 主配置
+# ============================================
+
+spring:
+  application:
+    name: petmind-server
+
+  profiles:
+    active: dev
+
+  # 数据库配置
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/petmind}
+    username: ${DB_USERNAME:petmind}
+    password: ${DB_PASSWORD:petmind123}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+  
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+
+  # Redis配置
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 8
+          min-idle: 2
+
+  # Servlet配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 100MB
+
+# 服务器配置
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# 日志配置
+logging:
+  level:
+    com.petmind: DEBUG
+    org.springframework.security: DEBUG
+
+# 自定义配置
+petmind:
+  # JWT配置
+  jwt:
+    secret: ${JWT_SECRET:your-256-bit-secret-key-here-must-be-at-least-32-characters-long}
+    access-token-expiration: 604800000
+    refresh-token-expiration: 2592000000
+
+  # 限流配置
+  rate-limit:
+    anonymous-limit: 10
+    user-limit: 100
+    post-interval: 60
+
+
+
+  # 阿里云OSS配置
+  aliyun:
+    oss:
+      endpoint: ${OSS_ENDPOINT:oss-cn-hangzhou.aliyuncs.com}
+      access-key-id: ${OSS_ACCESS_KEY_ID:your-access-key}
+      access-key-secret: ${OSS_ACCESS_KEY_SECRET:your-secret}
+      bucket-name: ${OSS_BUCKET:petmind-bucket}
+
+  # 腾讯云COS配置（备选）
+  tencent:
+    cos:
+      region: ${COS_REGION:ap-guangzhou}
+      secret-id: ${COS_SECRET_ID:your-secret-id}
+      secret-key: ${COS_SECRET_KEY:your-secret-key}
+      bucket-name: ${COS_BUCKET:petmind-bucket}
+
+  # 识别API配置（百度/腾讯）
+  recognition:
+    provider: baidu
+    baidu:
+      api-key: ${BAIDU_API_KEY:}
+      secret-key: ${BAIDU_SECRET_KEY:}
+    tencent:
+      secret-id: ${TENCENT_SECRET_ID:}
+      secret-key: ${TENCENT_SECRET_KEY:}
+
+  # 火山方舟配置
+  volcengine:
+    # 识图模型（视觉理解 - 图生文）
+    vision:
+      model-id: ep-20260408191553-bsjgm
+      api-key: ${VOLC_VISION_API_KEY:}
+      endpoint: https://ark.cn-beijing.volces.com/api/v3/chat/completions
+    
+    # 问诊模型（对话补全）
+    medical:
+      model-id: ep-20260407220826-bzd75
+      api-key: ${VOLC_MEDICAL_API_KEY:}
+      endpoint: https://ark.cn-beijing.volces.com/api/v3/chat/completions
+    
+    # 通用配置
+    timeout: 30000
+    max-retries: 3
+
+ 

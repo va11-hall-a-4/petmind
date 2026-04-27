@@ -1,0 +1,32 @@
+# 开发环境配置
+
+spring:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+logging:
+  level:
+    com.petmind: DEBUG
+    com.baomidou.mybatisplus: DEBUG
+    org.springframework.security: DEBUG
+
+# 开发环境关闭部分安全限制
+petmind:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-key-for-testing-only-do-not-use-in-production}
+  volcengine:
+    vision:
+      api-key: ${VOLC_ENGINE_API_KEY:your-volcengine-api-key-here}
+  aliyun:
+    oss:
+      endpoint: oss-cn-beijing.aliyuncs.com
+      access-key-id: ${ALIYUN_ACCESS_KEY_ID:your-access-key-id-here}
+      access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET:your-access-key-secret-here}
+      bucket-name: petmind-dev
